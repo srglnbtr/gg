@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Танилцуулга Вэб</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+  --primary: #4da3ff;
+  --primary-soft: rgba(77,163,255,0.12);
+  --primary-glow: rgba(77,163,255,0.35);
+
+  --bg: #070b14;
+  --bg2: #0b1220;
+
+  --glass: rgba(255,255,255,0.06);
+  --glass-strong: rgba(255,255,255,0.1);
+
+  --border: rgba(77,163,255,0.22);
+  --border-dim: rgba(255,255,255,0.08);
+
+  --text: #eaf2ff;
+  --text-muted: #93a4bd;
+}
+
+/* RESET */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* BACKGROUND GLOW */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(77,163,255,0.16), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(0,180,255,0.10), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(120,80,255,0.06), transparent 60%);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 20px;
+  background: rgba(10,15,25,0.65);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav a.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition: 0.25s;
+}
+
+nav a.nav-link:hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+}
+
+/* ADMIN BUTTON (хэвээр үлдэнэ, зөвхөн style update) */
+#admin-btn {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: 0.25s;
+}
+
+#admin-btn:hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* HERO */
+#home {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 140px 20px;
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--primary);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  margin-bottom: 25px;
+}
+
+#hero-name {
+  font-family: 'Syne';
+  font-size: clamp(36px, 6vw, 60px);
+  color: var(--primary);
+  text-shadow: 0 0 40px var(--primary-glow);
+  margin-bottom: 10px;
+}
+
+#hero-desc {
+  max-width: 520px;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+}
+
+/* BUTTONS */
+.btn-primary {
+  background: linear-gradient(135deg, #4da3ff, #2f6bff);
+  color: white;
+  padding: 12px 26px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+  box-shadow: 0 10px 30px rgba(77,163,255,0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 45px rgba(77,163,255,0.4);
+}
+
+.btn-ghost {
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.btn-ghost:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* SECTION */
+.section {
+  position: relative;
+  z-index: 1;
+  padding: 80px 20px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.section-title {
+  font-family: 'Syne';
+  font-size: 30px;
+  margin-bottom: 30px;
+}
+
+/* SKILLS */
+#skills-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.skill-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: var(--primary);
+  transition: 0.3s;
+  backdrop-filter: blur(14px);
+}
+
+.skill-card:hover {
+  background: var(--primary-soft);
+  box-shadow: 0 0 25px var(--primary-glow);
+}
+
+/* PROJECTS */
+.project-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  transition: 0.3s;
+  backdrop-filter: blur(16px);
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(77,163,255,0.18);
+}
+
+.project-card h3 {
+  color: var(--primary);
+}
+
+/* CONTACT */
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: white;
+  outline: none;
+}
+
+/* BUTTON SUBMIT */
+button {
+  background: linear-gradient(135deg, #4da3ff, #2f6bff);
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+}
+
+/* TOAST */
+#toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--glass);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+#toast.show { opacity: 1; }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  nav { flex-wrap: wrap; }
+}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div id="nav-links" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;"></div>
+  <a href="login.html" id="admin-btn">⚙ Админ</a>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-eyebrow">Хувийн Танилцуулга</div>
+  <h1 id="hero-name">Сайн уу! Сэргэлэнбаатар</h1>
+  <p id="hero-desc">Таны ур чадвар, төслүүдийг танилцуулах миний вэб сайт.</p>
+  <div class="hero-cta">
+    <a href="#projects-section" class="btn-primary">Төслүүд харах →</a>
+    <a href="#contact-section" class="btn-ghost">Холбоо барих</a>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<div id="skills-section" style="position:relative;z-index:1;">
+  <div class="section">
+    <div class="section-label">Ур чадвар</div>
+    <h2 class="section-title">Миний Ур Чадварууд</h2>
+    <div id="skills-grid"></div>
+    <p id="skills-empty" style="display:none;color:var(--text-muted);font-size:14px;">Ур чадвар байхгүй байна</p>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div id="projects-section" style="position:relative;z-index:1;">
+  <div class="section">
+    <div class="section-label reveal"></div>
+    <h2 class="section-title reveal">Бүтээсэн Төслүүд</h2>
+    <div id="projects-list"></div>
+    <p id="projects-empty" style="display:none;color:var(--text-muted);font-size:14px;text-align:center;padding:40px 0;">Төсөл байхгүй байна</p>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div id="contact-section" style="position:relative;z-index:1;">
+  <div class="section">
+    <div class="section-label reveal">Холбоо</div>
+    <h2 class="section-title reveal">Холбоо Барих</h2>
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <h3>Ярилцъя!</h3>
+        <p id="contact-sub">Асуулт, санал хүсэлт байвал надтай холбогдоорой. Аль болох хурдан хариулахыг хичээнэ.</p>
+      </div>
+      <form id="contact-form" class="reveal" onsubmit="sendContact(event)">
+        <div class="form-group">
+          <label>Таны нэр</label>
+          <input type="text" id="c-name" placeholder="Нэрээ оруулна уу">
+        </div>
+        <div class="form-group">
+          <label>И-мэйл хаяг</label>
+          <input type="email" id="c-email" placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label>Мэдэгдэл</label>
+          <textarea id="c-msg" rows="3" placeholder="Таны мэдэгдэл..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Илгээх →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span id="footer-text">© 2025 танилцуулга вэб</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  const getData = key => JSON.parse(localStorage.getItem(key) || 'null');
+
+  function loadAll() { loadHero(); loadNav(); loadSkills(); loadProjects(); loadFooter(); }
+
+  function loadHero() {
+    const info = getData('profileInfo');
+    if (info) {
+      if (info.greeting) document.getElementById('hero-name').textContent = info.greeting;
+      if (info.description) document.getElementById('hero-desc').textContent = info.description;
+    }
+  }
+
+  function loadNav() {
+    const menus = getData('siteMenus') || [];
+    const sorted = [...menus].sort((a,b) => (a.order||0)-(b.order||0));
+    const nav = document.getElementById('nav-links');
+    const defaults = [
+      {name:'Ур Чадвар', link:'#skills-section'},
+      {name:'Төслүүд', link:'#projects-section'},
+      {name:'Холбоо барих', link:'#contact-section'}
+    ];
+    const list = sorted.length ? sorted : defaults;
+    nav.innerHTML = list.map(m =>
+      `<a href="${m.link}" class="nav-link">${m.name}</a>`).join('');
+  }
+
+  function loadSkills() {
+    const skills = getData('siteSkills') || [];
+    const grid = document.getElementById('skills-grid');
+    const empty = document.getElementById('skills-empty');
+    const defaults = ['HTML','CSS','JavaScript','React','Tailwind CSS','PHP'];
+    const list = skills.length ? skills.map(s=>s.name) : defaults;
+    if (!list.length) { empty.style.display='block'; grid.innerHTML=''; return; }
+    empty.style.display = 'none';
+    grid.innerHTML = list.map((s,i) =>
+      `<div class="skill-card reveal" style="transition-delay:${i*0.05}s">${s}</div>`
+    ).join('');
+    observeReveal();
+  }
+
+  function loadProjects() {
+    const news = getData('siteNews') || [];
+    const projects = news.filter(n => n.type === 'project');
+    const list = document.getElementById('projects-list');
+    const empty = document.getElementById('projects-empty');
+    if (!projects.length) {
+      empty.style.display = 'block';
+      list.innerHTML = `
+        <div class="project-card reveal">
+          <div class="project-num">01</div>
+          <div class="project-info"><h3>Төслийн нэр</h3><p>Төслийн тайлбар энд харагдана</p></div>
+          <div class="project-arrow">→</div>
+        </div>
+        <div class="project-card reveal" style="transition-delay:0.1s">
+          <div class="project-num">02</div>
+          <div class="project-info"><h3>Төслийн нэр</h3><p>Төслийн тайлбар энд харагдана</p></div>
+          <div class="project-arrow">→</div>
+        </div>`;
+      observeReveal(); return;
+    }
+    empty.style.display = 'none';
+    list.innerHTML = [...projects].reverse().map((p,i) => `
+      <div class="project-card reveal" style="transition-delay:${i*0.08}s" onclick="openProject('${p.id}')">
+        <div class="project-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="project-info">
+          <h3>${p.title}</h3>
+          <p>${p.content.length>100 ? p.content.slice(0,100)+'…' : p.content}</p>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>`).join('');
+    observeReveal();
+  }
+
+  function loadFooter() {
+    const info = getData('profileInfo');
+    if (info?.footerText) document.getElementById('footer-text').textContent = info.footerText;
+  }
+
+  function openProject(id) {
+    const news = getData('siteNews') || [];
+    const p = news.find(x => x.id === id);
+    if (!p) return;
+    const el = document.createElement('div');
+    el.className = 'overlay';
+    el.innerHTML = `
+      <div class="overlay-box">
+        ${p.image ? `<img src="${p.image}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:20px" onerror="this.style.display='none'">` : ''}
+        <h2>${p.title}</h2>
+        <p>${p.content}</p>
+        <button class="overlay-close" onclick="this.closest('.overlay').remove()">Хаах</button>
+      </div>`;
+    el.addEventListener('click', e => { if(e.target===el) el.remove(); });
+    document.body.appendChild(el);
+  }
+
+  function sendContact(e) {
+    e.preventDefault();
+    showToast('Мэдэгдэл илгээгдлээ ✓');
+    e.target.reset();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Scroll reveal
+  function observeReveal() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+  }
+
+  window.addEventListener('storage', loadAll);
+  loadAll();
+  observeReveal();
+</script>
+</body>
+</html> 

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+  body {
+  font-family: Arial, sans-serif;
+  background: #0a1520;
+  color: #eaf2ff;
+}
+
+/* SIDEBAR ITEM */
+.sidebar-item {
+  transition: all 0.25s ease;
+  border-left: 3px solid transparent;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(12px);
+  border-radius: 8px;
+}
+
+.sidebar-item:hover,
+.sidebar-item.active {
+  background: rgba(77,163,255,0.12);
+  border-left-color: #4da3ff;
+  color: #4da3ff;
+  box-shadow: 0 0 20px rgba(77,163,255,0.25);
+}
+
+/* MODAL (GLASS BLUE BLUR) */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 10, 25, 0.6);
+  backdrop-filter: blur(10px);
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.open {
+  display: flex;
+}
+
+/* POP ANIMATION */
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-box {
+  animation: pop 0.2s ease;
+  background: rgba(13, 27, 42, 0.75);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(77,163,255,0.25);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* TABS */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* INPUT FOCUS */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #4da3ff !important;
+  box-shadow: 0 0 12px rgba(77,163,255,0.35);
+}
+
+/* BUTTON */
+.btn-save {
+  background: linear-gradient(135deg, #4da3ff, #2f6bff);
+  color: white;
+  font-weight: bold;
+  transition: 0.25s;
+  box-shadow: 0 10px 25px rgba(77,163,255,0.25);
+}
+
+.btn-save:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(77,163,255,0.4);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a1520;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#4da3ff, #2f6bff);
+  border-radius: 10px;
+}
+  </style>
+</head>
+<body class="bg-[#0a1520] text-white min-h-screen flex">
+
+<!-- ── SIDEBAR ── -->
+<aside class="w-56 bg-[#0d1b2a] border-r border-[#1c3352] flex flex-col min-h-screen fixed top-0 left-0 z-30">
+  <div class="p-4 border-b border-[#1c3352]">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 bg-[#f5c518] rounded flex items-center justify-center text-black text-xs font-bold">A</div>
+      <div>
+        <div class="text-sm font-bold text-white">ADMIN PANEL</div>
+        <div class="text-xs text-gray-500">Удирдлагын систем</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 p-2 space-y-0.5 mt-2 text-sm text-gray-400">
+    <button onclick="showTab('profile')" id="tab-profile"
+      class="sidebar-item active w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded">
+      👤 Профайл мэдээлэл
+    </button>
+    <button onclick="showTab('menus')" id="tab-menus"
+      class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded">
+      ☰ Цэс удирдах
+      <span id="badge-menus" class="ml-auto text-[10px] bg-[#1c3352] text-[#f5c518] px-2 py-0.5 rounded-full">0</span>
+    </button>
+    <button onclick="showTab('skills')" id="tab-skills"
+      class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded">
+      ⚡ Ур чадвар
+      <span id="badge-skills" class="ml-auto text-[10px] bg-[#1c3352] text-[#f5c518] px-2 py-0.5 rounded-full">0</span>
+    </button>
+    <button onclick="showTab('projects')" id="tab-projects"
+      class="sidebar-item w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded">
+      📁 Төслүүд
+      <span id="badge-projects" class="ml-auto text-[10px] bg-[#1c3352] text-[#f5c518] px-2 py-0.5 rounded-full">0</span>
+    </button>
+  </nav>
+
+  <div class="p-2 border-t border-[#1c3352] space-y-0.5">
+    <a href="index.html" target="_blank"
+      class="flex items-center gap-2.5 px-3 py-2.5 rounded text-sm text-gray-400 hover:text-[#f5c518] hover:bg-[#f5c51810] transition-all">
+      🔗 Сайт харах
+    </a>
+    <button onclick="doLogout()"
+      class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded text-sm text-red-400 hover:bg-red-500/10 transition-all">
+      🚪 Гарах
+    </button>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="ml-56 flex-1 p-6">
+
+  <div class="mb-5 flex items-center justify-between">
+    <h1 id="page-title" class="text-lg font-bold text-white">Профайл мэдээлэл</h1>
+    <span class="text-xs text-gray-600 border border-[#1c3352] rounded px-3 py-1" id="clock"></span>
+  </div>
+
+  <!-- ── PROFILE TAB ── -->
+  <div id="content-profile" class="tab-content active">
+    <div class="bg-[#0d1b2a] border border-[#1c3352] rounded-xl p-6 max-w-xl">
+      <p class="text-xs text-gray-500 mb-5">Нүүр хуудасны үндсэн агуулгыг энд тохируулна.</p>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">Мэндлэх үг / Гарчиг</label>
+          <input id="p-greeting" type="text" placeholder="Сайн уу! Миний нэр Болд"
+            class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">Танилцуулга текст</label>
+          <textarea id="p-desc" rows="3" placeholder="Таны ур чадвар, төслүүдийг танилцуулах..."
+            class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1.5 uppercase tracking-wider">Footer текст</label>
+          <input id="p-footer" type="text" placeholder="© 2025 танилцуулга вэб"
+            class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+        </div>
+        <button onclick="saveProfile()" class="btn-save px-6 py-2.5 rounded text-sm w-full">
+          Хадгалах
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MENUS TAB ── -->
+  <div id="content-menus" class="tab-content">
+    <div class="bg-[#0d1b2a] border border-[#1c3352] rounded-xl overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-[#1c3352]">
+        <span class="text-sm font-bold text-gray-300">Цэсний жагсаалт</span>
+        <button onclick="openMenuModal()" class="btn-save text-xs px-4 py-2 rounded">+ Цэс нэмэх</button>
+      </div>
+      <div class="p-4">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-xs text-gray-600 border-b border-[#1c3352]">
+              <th class="text-left pb-3 font-normal">#</th>
+              <th class="text-left pb-3 font-normal">Нэр</th>
+              <th class="text-left pb-3 font-normal">Холбоос</th>
+              <th class="text-left pb-3 font-normal">Дараалал</th>
+              <th class="text-right pb-3 font-normal">Үйлдэл</th>
+            </tr>
+          </thead>
+          <tbody id="menu-table" class="text-gray-300"></tbody>
+        </table>
+        <div id="menu-empty" class="text-center py-10 text-gray-600 text-sm">Цэс байхгүй байна</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SKILLS TAB ── -->
+  <div id="content-skills" class="tab-content">
+    <div class="bg-[#0d1b2a] border border-[#1c3352] rounded-xl overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-[#1c3352]">
+        <span class="text-sm font-bold text-gray-300">Ур чадварын жагсаалт</span>
+        <button onclick="openSkillModal()" class="btn-save text-xs px-4 py-2 rounded">+ Нэмэх</button>
+      </div>
+      <div class="p-4">
+        <div id="skills-grid" class="flex flex-wrap gap-2"></div>
+        <div id="skills-empty" class="text-center py-10 text-gray-600 text-sm">Ур чадвар байхгүй байна</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROJECTS TAB ── -->
+  <div id="content-projects" class="tab-content">
+    <div class="bg-[#0d1b2a] border border-[#1c3352] rounded-xl overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-[#1c3352]">
+        <span class="text-sm font-bold text-gray-300">Төслийн жагсаалт</span>
+        <button onclick="openProjectModal()" class="btn-save text-xs px-4 py-2 rounded">+ Төсөл нэмэх</button>
+      </div>
+      <div class="p-4">
+        <div id="projects-list" class="space-y-3"></div>
+        <div id="projects-empty" class="text-center py-10 text-gray-600 text-sm">Төсөл байхгүй байна</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── MENU MODAL ── -->
+<div id="menuModal" class="modal">
+  <div class="modal-box bg-[#0d1b2a] border border-[#1c3352] rounded-xl w-full max-w-md mx-4">
+    <div class="flex items-center justify-between p-4 border-b border-[#1c3352]">
+      <h3 id="menuModalTitle" class="font-bold text-sm">Цэс нэмэх</h3>
+      <button onclick="closeModal('menuModal')" class="text-gray-500 hover:text-white">✕</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <input type="hidden" id="menu-edit-id">
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Цэсний нэр *</label>
+        <input id="menu-name" type="text" placeholder="Миний ур чадвар"
+          class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Холбоос *</label>
+        <input id="menu-link" type="text" placeholder="#skills эсвэл about.html"
+          class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Дараалал</label>
+        <input id="menu-order" type="number" value="1"
+          class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+      </div>
+    </div>
+    <div class="flex gap-3 p-4 border-t border-[#1c3352]">
+      <button onclick="closeModal('menuModal')" class="flex-1 border border-[#1c3352] text-gray-400 text-sm py-2 rounded hover:bg-[#1c3352] transition-all">Болих</button>
+      <button onclick="saveMenu()" class="btn-save flex-1 text-sm py-2 rounded">Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SKILL MODAL ── -->
+<div id="skillModal" class="modal">
+  <div class="modal-box bg-[#0d1b2a] border border-[#1c3352] rounded-xl w-full max-w-sm mx-4">
+    <div class="flex items-center justify-between p-4 border-b border-[#1c3352]">
+      <h3 class="font-bold text-sm">Ур чадвар нэмэх</h3>
+      <button onclick="closeModal('skillModal')" class="text-gray-500 hover:text-white">✕</button>
+    </div>
+    <div class="p-4">
+      <label class="block text-xs text-gray-400 mb-1">Нэр *</label>
+      <input id="skill-name" type="text" placeholder="JavaScript, React, PHP..."
+        class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+    </div>
+    <div class="flex gap-3 p-4 border-t border-[#1c3352]">
+      <button onclick="closeModal('skillModal')" class="flex-1 border border-[#1c3352] text-gray-400 text-sm py-2 rounded hover:bg-[#1c3352] transition-all">Болих</button>
+      <button onclick="saveSkill()" class="btn-save flex-1 text-sm py-2 rounded">Нэмэх</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROJECT MODAL ── -->
+<div id="projectModal" class="modal">
+  <div class="modal-box bg-[#0d1b2a] border border-[#1c3352] rounded-xl w-full max-w-lg mx-4">
+    <div class="flex items-center justify-between p-4 border-b border-[#1c3352]">
+      <h3 id="projectModalTitle" class="font-bold text-sm">Төсөл нэмэх</h3>
+      <button onclick="closeModal('projectModal')" class="text-gray-500 hover:text-white">✕</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <input type="hidden" id="proj-edit-id">
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Төслийн нэр *</label>
+        <input id="proj-title" type="text" placeholder="Төслийн нэр оруулах"
+          class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Тайлбар *</label>
+        <textarea id="proj-content" rows="3" placeholder="Төслийн тайлбар..."
+          class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm resize-none"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Зургийн URL (заавал биш)</label>
+        <input id="proj-image" type="text" placeholder="https://..."
+          class="w-full bg-[#091420] border border-[#1c3352] text-white rounded px-3 py-2.5 text-sm"/>
+      </div>
+    </div>
+    <div class="flex gap-3 p-4 border-t border-[#1c3352]">
+      <button onclick="closeModal('projectModal')" class="flex-1 border border-[#1c3352] text-gray-400 text-sm py-2 rounded hover:bg-[#1c3352] transition-all">Болих</button>
+      <button onclick="saveProject()" class="btn-save flex-1 text-sm py-2 rounded">Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE MODAL ── -->
+<div id="deleteModal" class="modal">
+  <div class="modal-box bg-[#0d1b2a] border border-[#1c3352] rounded-xl w-full max-w-sm mx-4 p-6 text-center">
+    <div class="text-3xl mb-3">🗑️</div>
+    <h3 class="font-bold text-white mb-2">Устгах уу?</h3>
+    <p class="text-gray-400 text-sm mb-5">Энэ үйлдлийг буцаах боломжгүй.</p>
+    <div class="flex gap-3">
+      <button onclick="closeModal('deleteModal')" class="flex-1 border border-[#1c3352] text-gray-300 text-sm py-2 rounded hover:bg-[#1c3352] transition-all">Болих</button>
+      <button id="confirm-del" class="flex-1 bg-red-600 hover:bg-red-500 text-white text-sm py-2 rounded font-bold transition-all">Устгах</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-5 right-5 bg-[#0d1b2a] border border-[#2a5a30] text-white text-sm px-4 py-3 rounded-lg shadow-xl opacity-0 transition-all z-50 pointer-events-none"></div>
+
+<script>
+  // Auth check
+  if (localStorage.getItem('adminLoggedIn') !== 'true') window.location.href = 'login.html';
+
+  // ── Helpers ──
+  const get = k => JSON.parse(localStorage.getItem(k) || 'null');
+  const set = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+  const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+
+  // ── Clock ──
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleDateString('mn-MN') + ' ' + now.toLocaleTimeString('mn-MN',{hour:'2-digit',minute:'2-digit'});
+  }, 1000);
+
+  // ── Tabs ──
+  const tabTitles = { profile:'Профайл мэдээлэл', menus:'Цэс удирдах', skills:'Ур чадвар', projects:'Төслүүд' };
+  function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('content-'+name).classList.add('active');
+    document.getElementById('tab-'+name).classList.add('active');
+    document.getElementById('page-title').textContent = tabTitles[name];
+    renders[name]?.();
+  }
+
+  // ── PROFILE ──
+  function loadProfileForm() {
+    const info = get('profileInfo') || {};
+    document.getElementById('p-greeting').value = info.greeting || '';
+    document.getElementById('p-desc').value = info.description || '';
+    document.getElementById('p-footer').value = info.footerText || '';
+  }
+  function saveProfile() {
+    set('profileInfo', {
+      greeting: document.getElementById('p-greeting').value.trim(),
+      description: document.getElementById('p-desc').value.trim(),
+      footerText: document.getElementById('p-footer').value.trim()
+    });
+    showToast('Профайл хадгалагдлаа ✓');
+  }
+
+  // ── MENUS ──
+  function renderMenus() {
+    const menus = [...(get('siteMenus')||[])].sort((a,b)=>a.order-b.order);
+    document.getElementById('badge-menus').textContent = menus.length;
+    const tbody = document.getElementById('menu-table');
+    const empty = document.getElementById('menu-empty');
+    if (!menus.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    tbody.innerHTML = menus.map((m,i) => `
+      <tr class="border-b border-[#1c3352]/50 hover:bg-[#112233] transition-all">
+        <td class="py-3 text-gray-600 text-xs">${i+1}</td>
+        <td class="py-3 font-medium">${m.name}</td>
+        <td class="py-3 text-[#f5c518] text-xs">${m.link}</td>
+        <td class="py-3 text-gray-500 text-xs">${m.order}</td>
+        <td class="py-3 text-right">
+          <button onclick="editMenu('${m.id}')" class="text-xs text-blue-400 hover:text-blue-300 px-2 py-1 rounded hover:bg-blue-500/10 mr-1">Засах</button>
+          <button onclick="confirmDelete('menu','${m.id}')" class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded hover:bg-red-500/10">Устгах</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openMenuModal(reset=true) {
+    if (reset) {
+      document.getElementById('menu-edit-id').value = '';
+      document.getElementById('menu-name').value = '';
+      document.getElementById('menu-link').value = '';
+      document.getElementById('menu-order').value = (get('siteMenus')||[]).length + 1;
+      document.getElementById('menuModalTitle').textContent = 'Цэс нэмэх';
+    }
+    document.getElementById('menuModal').classList.add('open');
+  }
+  function editMenu(id) {
+    const m = (get('siteMenus')||[]).find(x=>x.id===id); if(!m) return;
+    document.getElementById('menu-edit-id').value = m.id;
+    document.getElementById('menu-name').value = m.name;
+    document.getElementById('menu-link').value = m.link;
+    document.getElementById('menu-order').value = m.order;
+    document.getElementById('menuModalTitle').textContent = 'Цэс засах';
+    openMenuModal(false);
+  }
+  function saveMenu() {
+    const name = document.getElementById('menu-name').value.trim();
+    const link = document.getElementById('menu-link').value.trim();
+    const order = parseInt(document.getElementById('menu-order').value)||1;
+    const editId = document.getElementById('menu-edit-id').value;
+    if (!name||!link) { showToast('Нэр болон холбоосыг оруулна уу!','err'); return; }
+    let menus = get('siteMenus')||[];
+    if (editId) { menus = menus.map(m=>m.id===editId?{...m,name,link,order}:m); showToast('Цэс засагдлаа ✓'); }
+    else { menus.push({id:genId(),name,link,order}); showToast('Цэс нэмэгдлээ ✓'); }
+    set('siteMenus', menus);
+    closeModal('menuModal'); renderMenus();
+  }
+
+  // ── SKILLS ──
+  function renderSkills() {
+    const skills = get('siteSkills')||[];
+    document.getElementById('badge-skills').textContent = skills.length;
+    const grid = document.getElementById('skills-grid');
+    const empty = document.getElementById('skills-empty');
+    if (!skills.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    grid.innerHTML = skills.map(s => `
+      <div class="flex items-center gap-2 bg-[#091420] border border-[#1c3352] px-4 py-2 rounded text-sm">
+        <span class="text-[#f5c518] font-bold">${s.name}</span>
+        <button onclick="deleteSkill('${s.id}')" class="text-red-400 hover:text-red-300 ml-1 text-xs">✕</button>
+      </div>`).join('');
+  }
+  function openSkillModal() {
+    document.getElementById('skill-name').value = '';
+    document.getElementById('skillModal').classList.add('open');
+  }
+  function saveSkill() {
+    const name = document.getElementById('skill-name').value.trim();
+    if (!name) { showToast('Нэр оруулна уу!','err'); return; }
+    const skills = get('siteSkills')||[];
+    skills.push({id:genId(), name});
+    set('siteSkills', skills);
+    showToast('Ур чадвар нэмэгдлээ ✓');
+    closeModal('skillModal'); renderSkills();
+  }
+  function deleteSkill(id) {
+    set('siteSkills', (get('siteSkills')||[]).filter(s=>s.id!==id));
+    renderSkills(); showToast('Устгагдлаа');
+  }
+
+  // ── PROJECTS ──
+  function renderProjects() {
+    const news = get('siteNews')||[];
+    const projects = news.filter(n=>n.type==='project');
+    document.getElementById('badge-projects').textContent = projects.length;
+    const list = document.getElementById('projects-list');
+    const empty = document.getElementById('projects-empty');
+    if (!projects.length) { list.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    list.innerHTML = [...projects].reverse().map(p => `
+      <div class="bg-[#091420] border border-[#1c3352] rounded-lg p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1">
+            <h4 class="text-[#f5c518] font-bold text-sm mb-1">${p.title}</h4>
+            <p class="text-gray-400 text-xs line-clamp-2">${p.content}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editProject('${p.id}')" class="text-xs text-blue-400 hover:text-blue-300 px-2 py-1 rounded hover:bg-blue-500/10">Засах</button>
+            <button onclick="confirmDelete('project','${p.id}')" class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded hover:bg-red-500/10">Устгах</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  function openProjectModal(reset=true) {
+    if (reset) {
+      document.getElementById('proj-edit-id').value='';
+      document.getElementById('proj-title').value='';
+      document.getElementById('proj-content').value='';
+      document.getElementById('proj-image').value='';
+      document.getElementById('projectModalTitle').textContent='Төсөл нэмэх';
+    }
+    document.getElementById('projectModal').classList.add('open');
+  }
+  function editProject(id) {
+    const news = get('siteNews')||[];
+    const p = news.find(x=>x.id===id); if(!p) return;
+    document.getElementById('proj-edit-id').value=p.id;
+    document.getElementById('proj-title').value=p.title;
+    document.getElementById('proj-content').value=p.content;
+    document.getElementById('proj-image').value=p.image||'';
+    document.getElementById('projectModalTitle').textContent='Төсөл засах';
+    openProjectModal(false);
+  }
+  function saveProject() {
+    const title = document.getElementById('proj-title').value.trim();
+    const content = document.getElementById('proj-content').value.trim();
+    const image = document.getElementById('proj-image').value.trim();
+    const editId = document.getElementById('proj-edit-id').value;
+    if (!title||!content) { showToast('Нэр болон тайлбарыг оруулна уу!','err'); return; }
+    let news = get('siteNews')||[];
+    if (editId) {
+      news = news.map(n=>n.id===editId?{...n,title,content,image}:n);
+      showToast('Төсөл засагдлаа ✓');
+    } else {
+      news.push({id:genId(),title,content,image,type:'project',createdAt:new Date().toISOString()});
+      showToast('Төсөл нэмэгдлээ ✓');
+    }
+    set('siteNews', news);
+    closeModal('projectModal'); renderProjects();
+  }
+
+  // ── DELETE ──
+  function confirmDelete(type, id) {
+    document.getElementById('deleteModal').classList.add('open');
+    document.getElementById('confirm-del').onclick = () => {
+      if (type==='menu') { set('siteMenus',(get('siteMenus')||[]).filter(m=>m.id!==id)); renderMenus(); }
+      else { set('siteNews',(get('siteNews')||[]).filter(n=>n.id!==id)); renderProjects(); }
+      showToast('Устгагдлаа'); closeModal('deleteModal');
+    };
+  }
+
+  // ── MODAL ──
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+  // ── TOAST ──
+  function showToast(msg, type='ok') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.borderColor = type==='err' ? '#7f1d1d' : '#2a5a30';
+    t.style.opacity = '1';
+    setTimeout(()=>t.style.opacity='0', 2500);
+  }
+
+  // ── LOGOUT ──
+  function doLogout() { localStorage.removeItem('adminLoggedIn'); window.location.href='login.html'; }
+
+  // ── Render map ──
+  const renders = { profile: loadProfileForm, menus: renderMenus, skills: renderSkills, projects: renderProjects };
+
+  // Init
+  loadProfileForm();
+  renderMenus(); renderSkills(); renderProjects();
+</script>
+</body>
+</html>
